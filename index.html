@@ -148,9 +148,9 @@ const G=[
  {id:'dates',cat:'family',title:'Date night',goal:'At least one every quarter',kind:'quarters'},
  {id:'getaways',cat:'family',title:'Holidays and getaways',goal:'2 trips together, Riga not counted',kind:'log',target:2,steps:[['2027-07-01',1]],ph:'Where did you go?'},
  {id:'wedding',cat:'family',title:'Wedding date set',goal:'Date fixed during 2027',kind:'checks',checks:[{k:'set',l:'Wedding date set',due:'2027-12-31'}]},
- {id:'riga',cat:'sport',title:'Riga half marathon',goal:'Sub 1:35:00 on 16 May',kind:'race',date:'2027-05-16',min:20.5,max:22.5,tsec:5700,pred:'hmPredSec',predL:'half'},
+ {id:'riga',cat:'sport',title:'Riga half marathon',goal:'Sub 1:35:00 on 16 May',kind:'race',date:'2027-05-16',min:20.5,max:22.5,tsec:5700,base:6283,pred:'hmPredSec',predL:'half'},
  {id:'trakai',cat:'sport',title:'Trakai sprint triathlon',goal:'Finish on 27 June',kind:'tri',date:'2027-06-27'},
- {id:'marathon',cat:'sport',title:'Tallinn marathon',goal:'Sub 3:30:00 on 12 September',kind:'race',date:'2027-09-12',editDate:true,from:'2027-07-01',min:41.5,max:44,tsec:12600,pred:'mPredSec',predL:'marathon'},
+ {id:'marathon',cat:'sport',title:'Tallinn marathon',goal:'Sub 3:30:00 on 12 September',kind:'race',date:'2027-09-12',editDate:true,from:'2027-07-01',min:41.5,max:44,tsec:12600,base:13263,pred:'mPredSec',predL:'marathon'},
  {id:'run',cat:'sport',title:'Running',goal:'1,500 km in the year',kind:'km',target:1500,curve:'linear',f:isRun},
  {id:'bike',cat:'sport',title:'Cycling',goal:'1,000 km in the year',kind:'km',target:1000,curve:'bike',f:isBike,note:'Paced like your 2024 season, mostly May to September'},
  {id:'swim',cat:'sport',title:'Swims',goal:'40 sessions',kind:'count',target:40,curve:'linear',f:isSwim,unit:'swims'},
@@ -211,9 +211,11 @@ function evalGoal(g){
  if(g.kind==='months'){const m=s.m||{};const v=Object.keys(m).filter(k=>m[k]).length;const cur=started?(today>=END?12:today.getMonth()):0;let off=false;for(let i=1;i<=cur;i++)if(!m[pad(i)])off=true;return{status:v>=12?DONE:off?OFF:ON,v,e:cur,t:12,p:v/12,ep:cur/12,label:v+'/12'}}
  if(g.kind==='value'){const vals=Object.entries(s.vals||{}).filter(([,x])=>typeof x==='number').sort();const last=vals.length?vals[vals.length-1]:null;const v=last?last[1]:g.from;const e=g.from+(g.target-g.from)*frac;const span=g.target-g.from;return{status:v>=g.target&&started?DONE:v>=e-1?ON:OFF,v,e,t:g.target,lastD:last?.[0],p:Math.max(0,(v-g.from)/span),ep:(e-g.from)/span}}
  if(g.kind==='race'){const r=raceResult(g,s);const date=s.raceDate||g.date;const pred=garmin.meta?.[g.pred];
-  const p=r?(r.sec<=g.tsec?1:g.tsec/r.sec):typeof pred==='number'?Math.min(1,g.tsec/pred):0;
-  let status;if(r)status=r.sec<=g.tsec?DONE:OFF;else if(date&&T>date)status=OFF;else status=typeof pred==='number'?(pred<=g.tsec?ON:OFF):ON;
-  return{status,r,date,pred,p,label:r?'':typeof pred==='number'?(pred>g.tsec?'−'+Math.floor((pred-g.tsec)/60)+':'+pad(Math.round(pred-g.tsec)%60):'✓'):'–'};}
+  const end=new Date(parse(date).getTime()-14*864e5);const tf=Math.max(0,Math.min(1,(today-START)/(end-START)));
+  const path=g.base-(g.base-g.tsec)*tf;const hasP=typeof pred==='number';
+  const p=r?(r.sec<=g.tsec?1:g.tsec/r.sec):hasP?Math.max(0,Math.min(1,(g.base-pred)/(g.base-g.tsec))):0;
+  let status;if(r)status=r.sec<=g.tsec?DONE:OFF;else if(date&&T>date)status=OFF;else if(!started||!hasP)status=ON;else status=pred<=path*1.01?ON:OFF;
+  return{status,r,date,pred,path,p,ep:tf,label:r?'':hasP?(pred>g.tsec?'−'+Math.floor((pred-g.tsec)/60)+':'+pad(Math.round(pred-g.tsec)%60):'✓'):'–'};}
  if(g.kind==='tri'){const done=(s.checks||{}).fin||acts().some(a=>a.d===g.date&&(isTri(a)||a.race));const se=evalGoal(G.find(x=>x.id==='swim'));
   return{status:done?DONE:T>g.date?OFF:(se.status===OFF?OFF:ON),done,se,p:done?1:Math.min(1,se.v/Math.max(1,Math.floor(40*((parse(g.date)-START)/(END-START))))),label:done?'':'' };}
 }
@@ -259,8 +261,8 @@ function body(g,m){
  }
  if(g.kind==='race'){
   if(m.r)h+=`<div class="big-res"><b>${hms(m.r.sec)}</b><span>${m.r.sec<=g.tsec?'under '+hms(g.tsec)+' — target hit':'target was '+hms(g.tsec)}</span></div>`;
-  else h+=`<div class="stats">${stat('Garmin predicts',typeof m.pred==='number'?hms(m.pred):'–')}${stat('Target',hms(g.tsec))}${typeof m.pred==='number'&&m.pred>g.tsec?stat('Still to cut',Math.floor((m.pred-g.tsec)/60)+':'+pad(Math.round(m.pred-g.tsec)%60)):''}${m.date?stat(T<m.date?'Days to go':'Race day',T<m.date?Math.ceil((parse(m.date)-today)/864e5):dShort(m.date)):''}</div>`;
-  h+=`<div class="src">${m.r?(m.r.src==='garmin'?'Result from Garmin':'Result entered by you'):'Result fills in from Garmin after the race'}</div>`;
+  else h+=`<div class="stats">${stat('Garmin predicts',typeof m.pred==='number'?hms(m.pred):'–')}${started?stat('Should be by now',hms(m.path)):stat('Starts from',hms(g.base))}${stat('Target',hms(g.tsec))}${m.date?stat(T<m.date?'Days to go':'Race day',T<m.date?Math.ceil((parse(m.date)-today)/864e5):dShort(m.date)):''}</div>`;
+  h+=`<div class="src">${m.r?(m.r.src==='garmin'?'Result from Garmin':'Result entered by you'):'On target while Garmin\'s prediction keeps pace with a steady line from '+hms(g.base)+' on 1 Jan to '+hms(g.tsec)+' two weeks before race day'}</div>`;
   h+=`<details class="more"><summary>${g.editDate?'Change race date or enter result':'Enter result yourself'}</summary>${g.editDate?`<form class="add" data-a="rdate"><input id="in-${g.id}-d" type="date" value="${esc(s.raceDate||'')}" min="2027-07-01" max="2027-12-31" aria-label="Race date"><button>Set date</button></form>`:''}<form class="add" data-a="res"><input id="in-${g.id}" placeholder="Result h:mm:ss" inputmode="numeric" autocomplete="off" aria-label="Result"><button>Save</button></form></details>`;
  }
  if(g.kind==='tri'){
