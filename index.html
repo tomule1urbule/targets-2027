@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Targets 2027</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#0c0c0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#0c0c0e);--card:light-dark(#fff,#18181b);--card2:light-dark(#f6f5f2,#222226);--ink:light-dark(#111113,#f4f4f5);--mute:light-dark(#71717a,#9b9ba4);--line:light-dark(#e7e5e1,#2a2a2f);--off:#f2484b;--fam:#ff7a45;--spo:#3b82f6;--self:#14b8a6;--c:var(--fam)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+[data-cat=family]{--c:var(--fam)}[data-cat=sport]{--c:var(--spo)}[data-cat=self]{--c:var(--self)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#0c0c0e;color:#f4f4f5;padding:calc(20px + env(safe-area-inset-top)) 0 26px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:-40% -20% auto auto;width:420px;height:420px;background:radial-gradient(circle,rgba(255,122,69,.35),transparent 60%);pointer-events:none}
+header::after{content:"";position:absolute;inset:auto auto -50% -25%;width:420px;height:420px;background:radial-gradient(circle,rgba(59,130,246,.28),transparent 60%);pointer-events:none}
+header .wrap{position:relative;z-index:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{margin:0;font-size:15px;font-weight:600;color:#a1a1aa}
+.top .day{font-size:13px;color:#a1a1aa;font-variant-numeric:tabular-nums}
+.yr{height:4px;border-radius:2px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
+.yr i{display:block;height:100%;background:#f4f4f5;border-radius:2px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:22px}
+.big{position:relative;width:132px;height:132px}
+.big svg{width:100%;height:100%;transform:rotate(-90deg)}
+.big .lbl{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.big .lbl b{font-size:40px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.big .lbl span{font-size:12px;color:#a1a1aa;margin-top:4px}
+.hero h2{margin:0 0 12px;font-size:clamp(26px,6.5vw,38px);line-height:1.08;font-weight:800;letter-spacing:-.025em}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:20px}
+.tile{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);text-decoration:none;color:inherit;min-height:56px}
+.tile[aria-current=page]{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22)}
+.tile .mini{flex:none;width:34px;height:34px}
+.tile .mini svg{width:100%;height:100%;transform:rotate(-90deg)}
+.tile b{display:block;font-size:15px;line-height:1.1}
+.tile span{font-size:11.5px;color:#a1a1aa;display:block;line-height:1.2}
+.sync{margin-top:14px;font-size:12.5px;color:#8b8b94}
+@media(max-width:540px){.hero{grid-template-columns:auto minmax(0,1fr);gap:16px}.big{width:108px;height:108px}.big .lbl b{font-size:32px}.tiles{grid-template-columns:1fr 1fr 1fr}.tile{flex-direction:column;align-items:flex-start;gap:6px}.tile .mini{width:28px;height:28px}}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>Targets 2027</h1><span class="day" id="dayline"></span></div>
+  <div class="yr"><i id="yrbar" style="width:0"></i></div>
+  <div class="hero">
+   <div class="big"><div id="bigring" style="width:100%;height:100%"></div><div class="lbl"><b id="bigcount">–</b><span>on target</span></div></div>
+   <div><h2 id="headline">Your year, goal by goal</h2></div>
+  </div>
+  <nav class="tiles" id="tiles" aria-label="Categories"></nav>
+  <div class="sync" id="syncline">Loading saved data…</div>
+ </div>
+</header>
+
+<style>
+main{padding:22px 0 calc(40px + env(safe-area-inset-bottom))}
+.sect{display:flex;align-items:baseline;justify-content:space-between;margin:2px 4px 14px}
+.sect h3{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.sect span{font-size:13px;color:var(--mute)}
+.notice{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--off);font-size:14px}
+.notice[hidden]{display:none}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.head{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;align-items:center}
+.ring{position:relative;width:58px;height:58px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.card h4{margin:0;font-size:17px;line-height:1.25;font-weight:700}
+.card .goal{color:var(--mute);font-size:13.5px;line-height:1.35;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px 3px 8px;border-radius:999px;margin-top:7px}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.on{background:color-mix(in srgb,var(--c) 14%,transparent);color:color-mix(in srgb,var(--c) 80%,var(--ink))}
+.pill.off{background:color-mix(in srgb,var(--off) 14%,transparent);color:var(--off)}
+.pill.done{background:var(--ink);color:var(--card)}
+.pill.done::before{display:none}
+.stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.stat{flex:1 1 0;background:var(--card2);border-radius:14px;padding:9px 12px}
+.stat small{display:block;font-size:11.5px;color:var(--mute);line-height:1.2}
+.stat b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.3}
+.src{font-size:12px;color:var(--mute);margin-top:12px;display:flex;gap:6px;align-items:center}
+.src::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.rows{margin-top:14px;display:grid;gap:8px}
+.chk{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 12px;border:0;border-radius:14px;background:var(--card2);text-align:start;width:100%;transition:background .15s}
+.chk .box{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid color-mix(in srgb,var(--mute) 60%,transparent);display:grid;place-items:center;transition:all .15s}
+.chk.y .box{background:var(--c);border-color:var(--c)}
+.chk.y .box::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.chk .t{flex:1;font-size:15px;font-weight:500}
+.chk.y .t{color:var(--mute);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--mute) 50%,transparent)}
+.chk .d{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.chk .d.late{color:var(--off);font-weight:700}
+.chips{display:grid;gap:6px;margin-top:14px}
+.chips.m12{grid-template-columns:repeat(6,minmax(0,1fr))}
+.chips.q4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chips.d7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.chip{min-height:50px;border-radius:14px;border:0;background:var(--card2);font-size:14px;font-weight:700;padding:5px 2px;line-height:1.15;transition:all .15s}
+.chip small{display:block;font-weight:500;font-size:11px;color:var(--mute);margin-top:2px}
+.chip.y{background:var(--c);color:#fff}
+.chip.y small{color:rgba(255,255,255,.85)}
+.chip.miss{box-shadow:inset 0 0 0 1.5px var(--off);color:var(--off)}
+.chip.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.chip.y.today{box-shadow:none}
+.chip:disabled{opacity:.3;cursor:default}
+.d7.round .chip{border-radius:50%;aspect-ratio:1;min-height:0;display:grid;place-content:center;padding:0}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input{flex:1;font-size:16px;min-height:48px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card2)}
+.add input:focus{outline:none;border-color:var(--c)}
+.add button{min-height:48px;padding:8px 18px;border-radius:14px;border:0;background:var(--c);color:#fff;font-weight:700}
+.list{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.list li{display:flex;align-items:center;gap:10px;font-size:15px;padding:8px 6px 8px 14px;border-radius:14px;background:var(--card2)}
+.list li span{flex:1;font-weight:500}
+.list li em{font-style:normal;color:var(--mute);font-size:12.5px}
+.x{min-width:40px;min-height:40px;border:0;background:none;color:var(--mute);font-size:20px;border-radius:50%}
+.big-res{margin-top:14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big-res b{font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big-res span{color:var(--mute);font-size:14px}
+details.more{margin-top:10px}
+details.more summary{font-size:13px;color:var(--mute);cursor:pointer;list-style:none;padding:6px 0}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+ "}
+details.more[open] summary::before{content:"– "}
+.lbl2{font-size:12.5px;font-weight:600;color:var(--mute);margin-top:14px}
+</style>
+<main><div class="wrap"><p class="notice" id="notice" hidden></p><form class="card" id="setup" hidden><h4>Connect your data</h4><div class="goal">Open the setup link from Claude once on this phone, or paste the two values here.</div><div class="add"><input id="s-url" placeholder="Apps Script web app URL" autocomplete="off"></div><div class="add"><input id="s-key" placeholder="Key" autocomplete="off"><button>Connect</button></div></form><div class="sect"><h3 id="secttitle"></h3><span id="sectsub"></span></div><div id="list"></div></div></main>
+
+<script>
+{
+const Y=2027, START=new Date(Y,0,1), END=new Date(Y+1,0,1);
+const CATS=[['family','Family'],['sport','Sport'],['self','Self development']];
+const CC={family:'#ff7a45',sport:'#3b82f6',self:'#14b8a6'};
+const isRun=a=>/run/i.test(a.type), isBike=a=>/cycl|bik|ride/i.test(a.type), isSwim=a=>/swim/i.test(a.type), isTri=a=>/multi|triath/i.test(a.type);
+const G=[
+ {id:'liepa',cat:'family',title:'Stroller runs with Liepa',goal:'Test run first, then 200 km together, April to October',kind:'km',target:200,curve:'liepa',f:a=>isRun(a)&&/liepa/i.test(a.name||''),checks:[{k:'test',l:'Test run done, and she liked it',due:'2027-04-30'}],note:'Garmin runs named “Liepa”'},
+ {id:'liepaday',cat:'family',title:'A day with Liepa',goal:'One full day, just the two of you, every month',kind:'months',tag:'✓'},
+ {id:'mozza',cat:'family',title:'Runs with Mozza',goal:'200 km together',kind:'km',target:200,curve:'linear',f:a=>isRun(a)&&/mozza/i.test(a.name||''),note:'Garmin runs named “Mozza”'},
+ {id:'screens',cat:'family',title:'No screens after 18:00',goal:'3 evenings a week',kind:'days',per:3},
+ {id:'dates',cat:'family',title:'Date night',goal:'At least one every quarter',kind:'quarters'},
+ {id:'getaways',cat:'family',title:'Holidays and getaways',goal:'2 trips together, Riga not counted',kind:'log',target:2,steps:[['2027-07-01',1]],ph:'Where did you go?'},
+ {id:'wedding',cat:'family',title:'Wedding date set',goal:'Date fixed during 2027',kind:'checks',checks:[{k:'set',l:'Wedding date set',due:'2027-12-31'}]},
+ {id:'riga',cat:'sport',title:'Riga half marathon',goal:'Sub 1:35:00 on 16 May',kind:'race',date:'2027-05-16',min:20.5,max:22.5,tsec:5700,pred:'hmPredSec',predL:'half'},
+ {id:'trakai',cat:'sport',title:'Trakai sprint triathlon',goal:'Finish on 27 June',kind:'tri',date:'2027-06-27'},
+ {id:'marathon',cat:'sport',title:'Tallinn marathon',goal:'Sub 3:30:00 on 12 September',kind:'race',date:'2027-09-12',editDate:true,from:'2027-07-01',min:41.5,max:44,tsec:12600,pred:'mPredSec',predL:'marathon'},
+ {id:'run',cat:'sport',title:'Running',goal:'1,500 km in the year',kind:'km',target:1500,curve:'linear',f:isRun},
+ {id:'bike',cat:'sport',title:'Cycling',goal:'1,000 km in the year',kind:'km',target:1000,curve:'bike',f:isBike,note:'Paced like your 2024 season, mostly May to September'},
+ {id:'swim',cat:'sport',title:'Swims',goal:'40 sessions',kind:'count',target:40,curve:'linear',f:isSwim,unit:'swims'},
+ {id:'invest',cat:'self',title:'Invest €200 every month',goal:'12 of 12 months, on payday',kind:'months'},
+ {id:'portfolio',cat:'self',title:'Portfolio value',goal:'$31,000 by 31 December, stretch',kind:'value',from:26650,target:31000},
+ {id:'phoenix',cat:'self',title:'Pass PHOENIX probation',goal:'Started 1 February',kind:'checks',checks:[{k:'pass',l:'Probation passed',due:'2027-08-01'}]},
+ {id:'health',cat:'self',title:'Dentist and health check',goal:'Dentist in June, health check in December',kind:'checks',checks:[{k:'dent',l:'Dentist visit',due:'2027-06-30'},{k:'check',l:'Full health check',due:'2027-12-31'}]},
+ {id:'books',cat:'self',title:'Read 3 books',goal:'About one every four months',kind:'log',target:3,ph:'Book title'},
+ {id:'guys',cat:'self',title:'Guys-only outings',goal:'6 in the year',kind:'log',target:6,ph:'What did you do?'}
+];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hms=s=>{s=Math.round(s);return Math.floor(s/3600)+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60)};
+const fmtN=n=>Math.round(n).toLocaleString('en-US');
+const dShort=s=>{const d=parse(s);return d.getDate()+' '+MON[d.getMonth()]};
+let today=new Date();today=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+const T=ymd(today);
+const frac=Math.max(0,Math.min(1,(today-START)/(END-START)));
+const started=today>=START;
+
+let S={}, exists={}, garmin={meta:null,months:{}}, loaded=false, dbRef=null;
+const st=id=>S[id]||{};
+
+function expected(g){
+ if(g.curve==='linear')return g.target*frac;
+ if(g.curve==='liepa'){const a=new Date(Y,3,1),b=new Date(Y,10,1);return g.target*Math.max(0,Math.min(1,(today-a)/(b-a)))}
+ if(g.curve==='bike'){const cum=[0,0,12,63,174,334,501,668,835,1002,1002,1002,1002];if(today<START)return 0;if(today>=END)return g.target;const m=today.getMonth();const dim=new Date(Y,m+1,0).getDate();return g.target*(cum[m]+(cum[m+1]-cum[m])*(today.getDate()-1)/dim)/1002}
+ return 0;
+}
+function acts(){const out=[];for(const k in garmin.months){const a=garmin.months[k]?.acts;if(Array.isArray(a))for(const x of a)if(x&&typeof x.d==='string'&&x.d.startsWith(Y+'-'))out.push(x)}return out}
+const ON={c:'on',t:'On target'},OFF={c:'off',t:'Not on target'},DONE={c:'done',t:'Done'};
+const qty=(v,e,t)=>v>=t?DONE:(v>=e*0.95||e<0.5?ON:OFF);
+const cnt=(v,e,t)=>v>=t?DONE:(v>=Math.floor(e+1e-9)?ON:OFF);
+function checksStatus(g,s){const c=s.checks||{};let all=true,late=false;for(const x of g.checks){if(c[x.k])continue;all=false;if(T>x.due)late=true}return all?DONE:late?OFF:ON}
+function logItems(s){const l=s.log||{};return Object.entries(l).filter(([,v])=>v&&v.t).map(([k,v])=>({k,...v})).sort((a,b)=>a.d<b.d?-1:1)}
+function raceResult(g,s){
+ if(s.result&&s.result.sec)return{sec:s.result.sec,src:'manual'};
+ const date=s.raceDate||g.date;let best=null;
+ for(const a of acts()){if(!isRun(a)||a.km<g.min||a.km>g.max)continue;if(date?a.d!==date:(a.d<g.from||!a.race))continue;if(!best||a.sec<best.sec)best={sec:a.sec,src:'garmin'}}
+ return best;
+}
+/* each goal -> {status, p (0..1 progress), ep (0..1 expected), label (ring text), ...} */
+function evalGoal(g){
+ const s=st(g.id),A=acts();
+ if(g.kind==='km'||g.kind==='count'){
+  const sel=A.filter(g.f);const v=g.kind==='km'?sel.reduce((t,a)=>t+(+a.km||0),0):sel.length;
+  const e=expected(g);let status=g.kind==='km'?qty(v,e,g.target):cnt(v,e,g.target);
+  if(g.checks&&checksStatus(g,s)===OFF&&status!==DONE)status=OFF;
+  return{status,v,e,t:g.target,p:v/g.target,ep:e/g.target};
+ }
+ if(g.kind==='days'){const v=Object.keys(s.days||{}).filter(k=>s.days[k]&&k.startsWith(Y+'-')).length;const full=Math.floor(Math.max(0,(today-START)/864e5)/7);const e=g.per*full,t=g.per*52;return{status:v>=t?DONE:v>=e?ON:OFF,v,e,t,p:v/t,ep:e/t}}
+ if(g.kind==='quarters'){const q=s.q||{};const cur=started?(today>=END?5:Math.floor(today.getMonth()/3)+1):0;const v=[1,2,3,4].filter(i=>q['Q'+i]).length;let off=false;for(let i=1;i<cur;i++)if(!q['Q'+i])off=true;return{status:v>=4?DONE:off?OFF:ON,v,t:4,p:v/4,ep:Math.max(0,cur-1)/4,label:v+'/4'}}
+ if(g.kind==='log'){const v=logItems(s).filter(x=>x.d.startsWith(Y+'-')).length;let e=g.target*frac;if(g.steps){e=0;for(const[d,n]of g.steps)if(T>=d)e=n;if(today>=END)e=g.target}return{status:cnt(v,e,g.target),v,e,t:g.target,p:v/g.target,ep:Math.floor(e+1e-9)/g.target,label:v+'/'+g.target}}
+ if(g.kind==='checks'){const c=s.checks||{};const v=g.checks.filter(x=>c[x.k]).length;return{status:checksStatus(g,s),p:v/g.checks.length,label:v+'/'+g.checks.length}}
+ if(g.kind==='months'){const m=s.m||{};const v=Object.keys(m).filter(k=>m[k]).length;const cur=started?(today>=END?12:today.getMonth()):0;let off=false;for(let i=1;i<=cur;i++)if(!m[pad(i)])off=true;return{status:v>=12?DONE:off?OFF:ON,v,e:cur,t:12,p:v/12,ep:cur/12,label:v+'/12'}}
+ if(g.kind==='value'){const vals=Object.entries(s.vals||{}).filter(([,x])=>typeof x==='number').sort();const last=vals.length?vals[vals.length-1]:null;const v=last?last[1]:g.from;const e=g.from+(g.target-g.from)*frac;const span=g.target-g.from;return{status:v>=g.target&&started?DONE:v>=e-1?ON:OFF,v,e,t:g.target,lastD:last?.[0],p:Math.max(0,(v-g.from)/span),ep:(e-g.from)/span}}
+ if(g.kind==='race'){const r=raceResult(g,s);const date=s.raceDate||g.date;const pred=garmin.meta?.[g.pred];
+  const p=r?(r.sec<=g.tsec?1:g.tsec/r.sec):typeof pred==='number'?Math.min(1,g.tsec/pred):0;
+  let status;if(r)status=r.sec<=g.tsec?DONE:OFF;else if(date&&T>date)status=OFF;else status=typeof pred==='number'?(pred<=g.tsec?ON:OFF):ON;
+  return{status,r,date,pred,p,label:r?'':typeof pred==='number'?(pred>g.tsec?'−'+Math.floor((pred-g.tsec)/60)+':'+pad(Math.round(pred-g.tsec)%60):'✓'):'–'};}
+ if(g.kind==='tri'){const done=(s.checks||{}).fin||acts().some(a=>a.d===g.date&&(isTri(a)||a.race));const se=evalGoal(G.find(x=>x.id==='swim'));
+  return{status:done?DONE:T>g.date?OFF:(se.status===OFF?OFF:ON),done,se,p:done?1:Math.min(1,se.v/Math.max(1,Math.floor(40*((parse(g.date)-START)/(END-START))))),label:done?'':'' };}
+}
+
+/* ---------- drawing ---------- */
+const $=id=>document.getElementById(id);
+function ringSvg(p,col,size,w,ep,track){const r=(size-w)/2,c=2*Math.PI*r,pp=Math.max(0,Math.min(1,p||0));let tick='';
+ if(ep>0&&ep<1&&started){const a=ep*2*Math.PI;const x1=size/2+(r-w/2-1)*Math.cos(a),y1=size/2+(r-w/2-1)*Math.sin(a),x2=size/2+(r+w/2+1)*Math.cos(a),y2=size/2+(r+w/2+1)*Math.sin(a);tick=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>`}
+ return`<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${w}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c*pp} ${c}"/>${tick}</svg>`}
+function stat(l,v){return`<div class="stat"><small>${l}</small><b>${v}</b></div>`}
+function checksHtml(g,s){const c=s.checks||{};return`<div class="rows">${g.checks.map(x=>{const v=c[x.k];const late=!v&&T>x.due;return`<button class="chk ${v?'y':''}" data-a="chk" data-k="${x.k}" aria-pressed="${!!v}"><span class="box"></span><span class="t">${esc(x.l)}</span><span class="d ${late?'late':''}">${v?esc(dShort(v)):late?'overdue':'by '+esc(dShort(x.due))}</span></button>`}).join('')}</div>`}
+function syncTxt(){const u=garmin.meta?.updatedAt;return u?'Garmin · synced '+new Date(u).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Garmin · waiting for the first sync'}
+function body(g,m){
+ const s=st(g.id);let h='';
+ if(g.kind==='km'||g.kind==='count'){
+  const u=g.kind==='km'?'km':'';const fx=x=>g.kind==='km'?(x<100?x.toFixed(1):fmtN(x)):String(Math.floor(x));
+  h+=`<div class="stats">${stat('Done',fx(m.v)+(u?' '+u:''))}${stat(started?'By today':'Target',started?fx(m.e)+(u?' '+u:''):fmtN(m.t)+(u?' '+u:''))}${stat('Year target',fmtN(m.t)+(u?' '+u:''))}</div>`;
+  if(g.checks)h+=checksHtml(g,s);
+  h+=`<div class="src">${esc(syncTxt())}${g.note?' · '+esc(g.note):''}</div>`;
+ }
+ if(g.kind==='days'){
+  const ref=started?today:START;const mon=new Date(ref);mon.setDate(ref.getDate()-((ref.getDay()+6)%7));
+  let wk=0,cells='';for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=ymd(d);const y=!!(s.days||{})[k];if(y)wk++;const dis=d>today||d<START||d>=END;cells+=`<button class="chip ${y?'y':''} ${k===T?'today':''}" data-a="day" data-k="${k}" ${dis?'disabled':''} aria-pressed="${y}" aria-label="${esc(d.toDateString())}">${'MTWTFSS'[i]}<small>${d.getDate()}</small></button>`}
+  h+=`<div class="stats">${stat('This week',wk+' of '+g.per)}${stat('Year so far',m.v+' evenings')}${stat(started?'By today':'Year target',started?m.e:m.t)}</div><div class="chips d7">${cells}</div>`;
+ }
+ if(g.kind==='quarters'){
+  const q=s.q||{};const cur=started?Math.floor(today.getMonth()/3)+1:0;
+  h+=`<div class="chips q4">${[1,2,3,4].map(i=>{const v=q['Q'+i];const miss=!v&&i<cur;return`<button class="chip ${v?'y':''} ${miss?'miss':''}" data-a="q" data-k="Q${i}" aria-pressed="${!!v}">Q${i}<small>${v?esc(dShort(v)):miss?'missed':'tap when done'}</small></button>`}).join('')}</div>`;
+ }
+ if(g.kind==='log'){
+  const items=logItems(s);
+  if(items.length)h+=`<ul class="list">${items.map(x=>`<li><span>${esc(x.t)}</span><em>${esc(dShort(x.d))}</em><button class="x" data-a="del" data-k="${esc(x.k)}" aria-label="Remove ${esc(x.t)}">×</button></li>`).join('')}</ul>`;
+  h+=`<form class="add" data-a="log"><input id="in-${g.id}" placeholder="${esc(g.ph)}" autocomplete="off" aria-label="${esc(g.ph)}"><button>Add</button></form>`;
+ }
+ if(g.kind==='checks')h+=checksHtml(g,s);
+ if(g.kind==='months'){
+  const mm=s.m||{};const cur=started?(today>=END?12:today.getMonth()):0;
+  h+=`<div class="chips m12">${MON.map((n,i)=>{const k=pad(i+1);const v=mm[k];const miss=!v&&i+1<=cur;return`<button class="chip ${v?'y':''} ${miss?'miss':''}" data-a="m" data-k="${k}" aria-pressed="${!!v}">${n}<small>${v?(g.tag?esc(dShort(v)):'€200'):miss?'missed':'–'}</small></button>`}).join('')}</div>`+(g.tag?`<div class="src">Tap the month on the day you spend together</div>`:`<div class="stats">${stat('Invested',`€${fmtN(m.v*200)}`)}${stat('Year target','€2,400')}</div>`);
+ }
+ if(g.kind==='value'){
+  h+=`<div class="stats">${stat('Now','$'+fmtN(m.v))}${stat(started?'By today':'Start','$'+fmtN(started?m.e:g.from))}${stat('Target','$'+fmtN(g.target))}</div>`;
+  h+=`<details class="more"><summary>Enter a value yourself</summary><form class="add" data-a="val"><input id="in-${g.id}" inputmode="decimal" placeholder="Value today in $" autocomplete="off" aria-label="Portfolio value in dollars"><button>Save</button></form></details><div class="src">Trading 212 · ${m.lastD?'updated '+esc(dShort(m.lastD)):'synced from your Holdings sheet'}</div>`;
+ }
+ if(g.kind==='race'){
+  if(m.r)h+=`<div class="big-res"><b>${hms(m.r.sec)}</b><span>${m.r.sec<=g.tsec?'under '+hms(g.tsec)+' — target hit':'target was '+hms(g.tsec)}</span></div>`;
+  else h+=`<div class="stats">${stat('Garmin predicts',typeof m.pred==='number'?hms(m.pred):'–')}${stat('Target',hms(g.tsec))}${typeof m.pred==='number'&&m.pred>g.tsec?stat('Still to cut',Math.floor((m.pred-g.tsec)/60)+':'+pad(Math.round(m.pred-g.tsec)%60)):''}${m.date?stat(T<m.date?'Days to go':'Race day',T<m.date?Math.ceil((parse(m.date)-today)/864e5):dShort(m.date)):''}</div>`;
+  h+=`<div class="src">${m.r?(m.r.src==='garmin'?'Result from Garmin':'Result entered by you'):'Result fills in from Garmin after the race'}</div>`;
+  h+=`<details class="more"><summary>${g.editDate?'Change race date or enter result':'Enter result yourself'}</summary>${g.editDate?`<form class="add" data-a="rdate"><input id="in-${g.id}-d" type="date" value="${esc(s.raceDate||'')}" min="2027-07-01" max="2027-12-31" aria-label="Race date"><button>Set date</button></form>`:''}<form class="add" data-a="res"><input id="in-${g.id}" placeholder="Result h:mm:ss" inputmode="numeric" autocomplete="off" aria-label="Result"><button>Save</button></form></details>`;
+ }
+ if(g.kind==='tri'){
+  const days=Math.ceil((parse(g.date)-today)/864e5);
+  h+=`<div class="stats">${stat('Days to go',days>0?days:'–')}${stat('Swims so far',m.se.v)}${stat('Swims by now',Math.floor(m.se.e))}</div><div class="rows"><button class="chk ${m.done?'y':''}" data-a="chk" data-k="fin" aria-pressed="${!!m.done}"><span class="box"></span><span class="t">Finished the race</span><span class="d">${esc(dShort(g.date))}</span></button></div><div class="src">Until race day the status follows your swim training</div>`;
+ }
+ return h;
+}
+
+let tab='family';
+function render(){
+ const ev={};for(const g of G)ev[g.id]=evalGoal(g);
+ const good=G.filter(g=>ev[g.id].status!==OFF).length,off=G.length-good;
+ $('bigring').innerHTML=ringSvg(good/G.length,'#f4f4f5',120,12,0,'rgba(255,255,255,.12)');
+ $('bigcount').textContent=good+'/'+G.length;
+ $('headline').textContent=!loaded?'Your year, goal by goal':!started?'Ready for 2027':off===0?'Everything on track':off===1?'One goal needs attention':off+' goals need attention';
+ $('yrbar').style.width=(frac*100)+'%';
+ $('dayline').textContent=today<START?'Starts in '+Math.ceil((START-today)/864e5)+' days':today>=END?'Year complete':'Day '+(Math.floor((today-START)/864e5)+1)+' of 365';
+ $('tiles').innerHTML=CATS.map(([k,n])=>{const gs=G.filter(g=>g.cat===k);const ok=gs.filter(g=>ev[g.id].status!==OFF).length;return`<a class="tile" href="#${k}" ${tab===k?'aria-current="page"':''}><span class="mini">${ringSvg(ok/gs.length,CC[k],34,5,0,'rgba(255,255,255,.14)')}</span><span><b>${ok}/${gs.length}</b><span>${n}</span></span></a>`}).join('');
+ const gs=G.filter(g=>g.cat===tab);const cOff=gs.filter(g=>ev[g.id].status===OFF).length;
+ $('secttitle').textContent=CATS.find(c=>c[0]===tab)[1];
+ $('sectsub').textContent=cOff?cOff+' not on target':'All on target';
+ const L=$('list');document.body.dataset.cat=tab;
+ const focus=document.activeElement&&L.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'?document.activeElement.closest('.card')?.dataset.id:null;
+ if(L.dataset.tab!==tab){L.innerHTML=gs.map(g=>`<section class="card" data-id="${g.id}" data-cat="${g.cat}"></section>`).join('');L.dataset.tab=tab}
+ for(const g of gs){if(g.id===focus)continue;const el=L.querySelector(`[data-id="${g.id}"]`);const m=ev[g.id];
+  const col=m.status===OFF?'var(--off)':'var(--c)';
+  const lbl=m.label!==undefined?m.label:Math.round(Math.min(1,m.p||0)*100)+'%';
+  const open=el.querySelector('details[open]')?true:false;
+  el.innerHTML=`<div class="head"><div class="ring">${ringSvg(m.p,col,58,7,m.ep,'color-mix(in srgb,var(--mute) 18%,transparent)')}<b>${m.status===DONE?'✓':esc(lbl)}</b></div><div><h4>${esc(g.title)}</h4><div class="goal">${esc(g.goal)}</div><span class="pill ${m.status.c}">${m.status.t}</span></div></div>`+body(g,m);
+  if(open)el.querySelector('details')?.setAttribute('open','');}
+ $('syncline').textContent=loaded?syncTxt()+' · ticks save to your Google Sheet':'Loading saved data…';
+}
+
+/* ---------- saving ---------- */
+const LS={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+let API=LS.get('t27_api',''),KEY=LS.get('t27_key','');
+let chain=Promise.resolve();
+function save(id,patch,merged){
+ S[id]=merged;cacheNow();render();
+ if(!API||!KEY){showNote('Not connected yet, so this change is only on this phone.');return}
+ chain=chain.then(()=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,path:'goals/'+id,patch})}).then(r=>r.json()).then(j=>{if(j.error)throw new Error(j.error);S[id]=j.doc;cacheNow()})).catch(e=>showNote('Could not save ('+e.message+'). Check your connection and tap it again.'));
+}
+function deepMerge(a,b){const o={...a};for(const k in b){o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'?deepMerge(a[k],b[k]):b[k]}return o}
+function change(id,patch){save(id,patch,deepMerge(st(id),patch))}
+function showNote(t){const n=$('notice');n.textContent=t;n.hidden=false}
+
+$('list').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.card').dataset.id,k=b.dataset.k,s=st(id),a=b.dataset.a;
+ if(!loaded&&API){showNote('Still loading your saved data, try again in a second.');return}
+ if(a==='chk'){const c=s.checks||{};change(id,{checks:{[k]:c[k]?false:T}})}
+ if(a==='day'){change(id,{days:{[k]:!(s.days||{})[k]}})}
+ if(a==='q'){change(id,{q:{[k]:(s.q||{})[k]?false:T}})}
+ if(a==='m'){change(id,{m:{[k]:(s.m||{})[k]?false:T}})}
+ if(a==='del'){change(id,{log:{[k]:null}})}
+});
+$('list').addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,id=f.closest('.card').dataset.id,a=f.dataset.a,inp=f.querySelector('input'),val=inp.value.trim();
+ if(!loaded&&API){showNote('Still loading your saved data, try again in a second.');return}
+ if(a==='log'&&val){const k='e'+Date.now().toString(36);inp.value='';change(id,{log:{[k]:{t:val.slice(0,120),d:T}}})}
+ if(a==='val'){const n=parseFloat(val.replace(/[$,\s]/g,''));if(!(n>0)){showNote('Enter the value as a number, e.g. 27450.');return}inp.value='';change(id,{vals:{[T]:n}})}
+ if(a==='rdate'&&val){change(id,{raceDate:val})}
+ if(a==='res'){const p=val.split(':').map(Number);if(p.length!==3||p.some(isNaN)){showNote('Enter the result as h:mm:ss, e.g. 1:34:20.');return}inp.value='';change(id,{result:{sec:p[0]*3600+p[1]*60+p[2],d:T}})}
+ document.activeElement?.blur?.();render();
+});
+$('list').addEventListener('focusout',()=>setTimeout(()=>{if(!$('list').contains(document.activeElement))render()},0));
+
+function route(){const h=location.hash.startsWith('#setup=')?'':location.hash.slice(1);tab=CATS.some(c=>c[0]===h)?h:'family';render()}
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#setup='))return;route();scrollTo({top:document.querySelector('main').offsetTop-8,behavior:'smooth'})});route();
+
+function apply(docs){const n={},months={};let meta=null;for(const p in docs){const[c,id]=p.split('/');if(c==='goals')n[id]=docs[p];else if(c==='garmin'){if(id==='meta')meta=docs[p];else months[id]=docs[p]}}S=n;garmin={meta,months}}
+function cacheNow(){try{LS.set('t27_cache',JSON.stringify({S,garmin}))}catch{}}
+try{const c=JSON.parse(LS.get('t27_cache','null'));if(c){S=c.S||{};garmin=c.garmin||garmin;render()}}catch{}
+let busy=false;
+async function load(){
+ if(!API||!KEY){$('setup').hidden=false;$('syncline').textContent='Not connected yet';return}
+ if(busy)return;busy=true;
+ try{const r=await fetch(API+'?key='+encodeURIComponent(KEY)+'&t='+Date.now());const j=await r.json();
+  if(j.error==='unauthorized'){KEY='';LS.set('t27_key','');$('setup').hidden=false;showNote("That key didn't work. Open the setup link again.");return}
+  await chain;apply(j.docs||{});loaded=true;cacheNow();$('notice').hidden=true;$('setup').hidden=true;render();
+ }catch(e){loaded=true;showNote("Can't reach your data right now. Showing the last saved copy.");render()}
+ finally{busy=false}
+}
+function takeSetup(){const m=location.hash.match(/^#setup=([^~]+)~(.+)$/);if(m){API=decodeURIComponent(m[1]);KEY=decodeURIComponent(m[2]);LS.set('t27_api',API);LS.set('t27_key',KEY);history.replaceState(null,'',location.pathname);return true}return false}
+$('setup').addEventListener('submit',e=>{e.preventDefault();const u=$('s-url').value.trim(),k=$('s-key').value.trim();if(!/^https:\/\/script\.google\.com\//.test(u)||!k){showNote('Paste the web app URL (starts with https://script.google.com/) and the key.');return}API=u;KEY=k;LS.set('t27_api',API);LS.set('t27_key',KEY);load()});
+takeSetup();load();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+setInterval(()=>{if(document.visibilityState==='visible')load()},120000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
